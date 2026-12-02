@@ -35,3 +35,5 @@ __pycache__/
 *.mobileprovision
 *.pem
 *.key
+.agents/skills/**/org-credentials.env
+.agents/skills/**/*.env

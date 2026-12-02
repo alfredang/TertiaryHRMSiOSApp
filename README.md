@@ -132,7 +132,8 @@ TertiaryHRMSiOSApp/
 │  ├─ Views/                   # Login + tabbed feature screens
 │  └─ Support/                 # Info.plist, PrivacyInfo.xcprivacy
 ├─ scripts/                    # Premier Blue icon + screenshot framer
-└─ .claude/skills/             # app-store-submission, ios-auto-release, mobile-ios-design, ipados-design-guidelines
+├─ .claude/skills/             # app-store-submission, ios-auto-release, mobile-ios-design, ipados-design-guidelines
+└─ .agents/skills/             # the same skills for other coding agents (org-credentials.env stays local)
 ```
 
 ## App Store
