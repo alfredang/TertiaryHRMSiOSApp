@@ -5,6 +5,7 @@
 > Admins: the month filter on each person's page in Team now also shows that month's Time Off days and Clock In/Out days, and under each leave card the balance left today and how it is worked out.
 
 ### Build 60
+Status (2 Dec 2026): build 60 VALID, attached, submitted (review submission ab91cf22): WAITING_FOR_REVIEW; build 59's submission (6944a843) cancelled (DEVELOPER_REJECTED). What's New updated. Server web 5d96bbc `balances` checked live on production with the demo login first. Tests: 104 unit, 25 UI (iPhone).
 - **Balance today on Month for pay** (Alfred, 2 Dec 2026: web parity): under Annual Leave, No Pay Leave and MC, "Balance today" and how it is worked out (annual leave: yearly × months ÷ 12 = earned, + carried, − used, plus Off In Lieu; No Pay Leave: 14 a year, not prorated; MC: prorated by months served, or for interns "Interns have no paid MC: it comes out of No Pay Leave"), from `PayMonthSummary.balances` (web 5d96bbc, decoded leniently). Card hints now read "Taken this month (paid / deducted)" as on the web; cards in a row share a height. Tests `testPayMonthShowsBalancesAndHowTheyAreWorkedOut`, UI `testRecordsMonthForPay`.
 
 ### Build 59

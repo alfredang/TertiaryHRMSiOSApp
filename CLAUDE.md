@@ -153,7 +153,7 @@ This native app is a **client of the existing HRMS web backend** — it has no d
 - **Admin authoring/management** flows that are heavy form/desktop work (creating employees, generating payroll, editing company settings, credential management, email templates). Approvals counts are surfaced on the dashboard, but bulk admin is done on the web.
 - **Woods Square building access** — not part of the mobile employee experience (product decision).
 
-## 1.26 build 60 (2 Dec 2026, replaces build 59 in App Review): balance today on Month for pay
+## 1.26 build 60 (2 Dec 2026, WAITING_FOR_REVIEW, replaced build 59; 1.25 build 58 is live): balance today on Month for pay
 - Each leave card on Team → person → Month for pay shows **Balance today** and how it is worked out (`PayMonthSummary.Balances`, lenient decode; web 5d96bbc `balances`), same text as the web card. Hints "Taken this month (paid / deducted)". Test `testPayMonthShowsBalancesAndHowTheyAreWorkedOut`. Android 1.32 (53) mirrors it.
 
 ## 1.26 build 59 (2 Dec 2026): Time Off and Clock In/Out on Month for pay
