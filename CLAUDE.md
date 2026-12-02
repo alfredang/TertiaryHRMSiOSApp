@@ -153,7 +153,7 @@ This native app is a **client of the existing HRMS web backend** — it has no d
 - **Admin authoring/management** flows that are heavy form/desktop work (creating employees, generating payroll, editing company settings, credential management, email templates). Approvals counts are surfaced on the dashboard, but bulk admin is done on the web.
 - **Woods Square building access** — not part of the mobile employee experience (product decision).
 
-## 1.25 build 59 (2 Dec 2026): Time Off and Clock In/Out on Month for pay
+## 1.26 build 59 (2 Dec 2026, WAITING_FOR_REVIEW; 1.25 build 58 is live): Time Off and Clock In/Out on Month for pay
 - Team → a person → **Month for pay** has two more cards (Alfred, 2 Dec 2026): **Time Off** (dates with approved time off, hint "N h approved") and **Clock In/Out** (dates clocked in; "Not required to clock in" for staff with none). `PayMonthSummary` `timeOffDays` / `timeOffHours` / `clockDays` / `mustClockIn` (optional: an older server shows four cards), from web b1b4225 (`payMonthDayCounts`). Tests `testPayMonthShowsTimeOffAndClockDays`, UI `testRecordsMonthForPay`. Android 1.31 (52) and the web card mirror it.
 
 ## 1.25 build 57 (26 Nov 2026, WAITING_FOR_REVIEW; 1.24 build 56 is live): interns see their payslips

@@ -345,7 +345,8 @@ final class NeatUITests: XCTestCase {
         XCTAssertTrue(evan.waitForExistence(timeout: 5), "time off counts in the person list")
         evan.tap()
         XCTAssertTrue(app.otherElements["calendar.monthTotals"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Time Off 2 h + 1 off day"].exists || app.otherElements["calendar.total.TIME_OFF"].exists)
+        // Build 58: Payback replaces the Time Off total (time off still counts in the person list).
+        XCTAssertFalse(app.otherElements["calendar.total.TIME_OFF"].exists, "no Time Off total since build 58")
         snap(app, "calendar-colours-person")
     }
 

@@ -1,7 +1,15 @@
 # Changelog
 
-## [1.25] — 2026-11-26 (build 58 replaces build 57 in App Review; 1.24 build 56 is live)
+## [1.26] — 2026-12-02 (build 59; 1.25 build 58 is live)
 **What's New (user-facing):**
+> Admins: the month filter on each person's page in Team now also shows that month's Time Off days and Clock In/Out days.
+
+### Build 59
+Status (2 Dec 2026): build 59 VALID, attached, submitted (review submission 6944a843): WAITING_FOR_REVIEW. Version 1.26 created by API (1.25 was released); What's New set. Server web b1b4225 checked live on production with the demo login first. Tests: 103 unit, 25 UI (iPhone; the app is iPhone-only). `testCalendarColoursTimeOffAndMonthTotals` updated: it still expected the Time Off total that build 58 replaced with Payback.
+- **Time Off and Clock In/Out on Month for pay** (Alfred, 2 Dec 2026): two more cards after Payback: Time Off (dates with approved time off, "N h approved") and Clock In/Out (dates clocked in, or "Not required to clock in"). Optional `PayMonthSummary` fields `timeOffDays` / `timeOffHours` / `clockDays` / `mustClockIn` from web b1b4225; an older server shows four cards. Tests `testPayMonthShowsTimeOffAndClockDays`, UI `testRecordsMonthForPay`.
+
+## [1.25] — 2026-11-26 (build 58, live)
+**What's New:**
 > Interns can now see their own payslips (More > Finance > Payslips): the monthly allowance, any MC / No Pay Leave deduction, any payback added back and the take-home pay. Admins: each person's page in Team has a month filter with that month's Annual Leave, No Pay Leave, MC (No Pay MC for interns, Paid MC for staff) and Payback, and the calendar's month totals show Payback instead of Time Off.
 
 ### Build 58
