@@ -217,8 +217,9 @@ struct EmployeeRecordsView: View {
 
 /// "Month for pay": a month filter and cards for that month — Annual Leave, No Pay Leave,
 /// MC ("No Pay MC" for interns, "Paid MC" for staff) and Payback (Alfred, 26 Nov 2026: "easier for us to
-/// compute the payout"), then Time Off and Clock In/Out days (2 Dec 2026). Hidden on an older server
-/// that has no `pay-month` endpoint.
+/// compute the payout"), then Time Off and Clock In/Out days (2 Dec 2026). Each leave card also shows the
+/// balance left today and how it is worked out, when the server sends `balances`. Hidden on an older
+/// server that has no `pay-month` endpoint.
 struct PayMonthSection: View {
     let employeeId: String
     @State private var month = AttendanceMonth.current()
@@ -259,8 +260,21 @@ struct PayMonthSection: View {
                                 Text(data == nil ? "—" : t.value)
                                     .font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(Theme.ink)
                                 Text(t.hint).font(.caption2).foregroundStyle(Theme.mist).lineLimit(2)
+                                if let balance = t.balance {
+                                    Divider().padding(.vertical, 4)
+                                    HStack(alignment: .firstTextBaseline) {
+                                        Text("Balance today").font(.caption).foregroundStyle(Theme.mist)
+                                        Spacer(minLength: 4)
+                                        Text(balance).font(.subheadline.weight(.semibold)).monospacedDigit()
+                                            .foregroundStyle(Theme.ink)
+                                    }
+                                    if let working = t.working {
+                                        Text(working).font(.caption2).foregroundStyle(Theme.mist)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("records.payMonth.\(t.label)")

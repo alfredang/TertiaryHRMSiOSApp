@@ -397,7 +397,10 @@ enum PreviewData {
     static func payMonth(month: String) -> PayMonthSummary {
         PayMonthSummary(month: month, intern: true, annualLeaveDays: 1, noPayLeaveDays: 2, mcDays: 1.5,
                         mcPaid: false, mcLabel: "No Pay MC", paybackDays: 1,
-                        timeOffDays: 1, timeOffHours: 3, clockDays: 20, mustClockIn: true)
+                        timeOffDays: 1, timeOffHours: 3, clockDays: 20, mustClockIn: true,
+                        balances: .init(annualLeave: 2, annualLeaveWorking: .init(yearly: 7, months: 8, internship: true,
+                                                                                  earned: 4, carriedOver: 0, used: 2),
+                                        noPayLeave: 11, noPayLeaveCap: 14, mc: nil, offInLieu: nil))
     }
 
     static func employeeRecords(id: String) -> EmployeeRecords {

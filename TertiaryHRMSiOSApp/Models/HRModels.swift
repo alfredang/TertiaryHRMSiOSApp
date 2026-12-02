@@ -869,21 +869,81 @@ struct PayMonthSummary: Codable, Equatable {
     var timeOffHours: Double? = nil
     var clockDays: Double? = nil
     var mustClockIn: Bool? = nil
+    /// Balance left today under each leave card, and how it is worked out (web 26 Nov 2026,
+    /// `leave-balance-view.ts`). Optional: an older server shows the cards without it.
+    var balances: Balances? = nil
+
+    struct Balances: Codable, Equatable {
+        var annualLeave: Double? = nil
+        var annualLeaveWorking: Working? = nil
+        var noPayLeave: Double? = nil
+        var noPayLeaveCap: Double? = nil
+        var mc: Double? = nil
+        var offInLieu: Double? = nil
+
+        init(annualLeave: Double? = nil, annualLeaveWorking: Working? = nil, noPayLeave: Double? = nil,
+             noPayLeaveCap: Double? = nil, mc: Double? = nil, offInLieu: Double? = nil) {
+            self.annualLeave = annualLeave; self.annualLeaveWorking = annualLeaveWorking; self.noPayLeave = noPayLeave
+            self.noPayLeaveCap = noPayLeaveCap; self.mc = mc; self.offInLieu = offInLieu
+        }
+
+        /// Lenient: a missing or malformed field is nil, never a failed Month for pay.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            annualLeave = try? c.decodeIfPresent(Double.self, forKey: .annualLeave)
+            annualLeaveWorking = try? c.decodeIfPresent(Working.self, forKey: .annualLeaveWorking)
+            noPayLeave = try? c.decodeIfPresent(Double.self, forKey: .noPayLeave)
+            noPayLeaveCap = try? c.decodeIfPresent(Double.self, forKey: .noPayLeaveCap)
+            mc = try? c.decodeIfPresent(Double.self, forKey: .mc)
+            offInLieu = try? c.decodeIfPresent(Double.self, forKey: .offInLieu)
+        }
+
+        /// Annual leave earned so far: yearly days × completed months ÷ 12, plus carried over, less used.
+        struct Working: Codable, Equatable {
+            let yearly: Double
+            let months: Double
+            var internship: Bool? = nil
+            let earned: Double
+            var carriedOver: Double? = nil
+            var used: Double? = nil
+        }
+    }
 
     struct Tile: Identifiable, Equatable {
         let label: String
         let value: String
         let hint: String
         let color: UInt32
+        /// "Balance today" under the card, and how it is worked out (both nil when not known).
+        var balance: String? = nil
+        var working: String? = nil
         var id: String { label }
     }
 
     var tiles: [Tile] {
+        let b = balances
+        var al = Tile(label: "Annual Leave", value: Self.days(annualLeaveDays), hint: "Taken this month (paid)", color: 0xF59E0B,
+                      balance: b?.annualLeave.map(Self.days))
+        if let w = b?.annualLeaveWorking {
+            var text = "\(CalendarMonthSummary.number(w.yearly)) × \(CalendarMonthSummary.number(w.months)) mo"
+                + (w.internship == true ? " of internship" : "") + " ÷ 12 = \(Self.days(w.earned)) earned"
+            if let carried = w.carriedOver, carried != 0 { text += " + \(Self.days(carried)) carried" }
+            text += " − \(Self.days(w.used ?? 0)) used"
+            if let oil = b?.offInLieu, oil > 0 { text += " · plus \(Self.days(oil)) Off In Lieu" }
+            al.working = text
+        }
+        let npl = Tile(label: "No Pay Leave", value: Self.days(noPayLeaveDays), hint: "Taken this month (deducted)", color: 0x64748B,
+                       balance: b?.noPayLeave.map(Self.days),
+                       working: b?.noPayLeaveCap.map { "\(CalendarMonthSummary.number($0)) a year, not prorated" })
+        let mc = mcPaid
+            ? Tile(label: mcLabel, value: Self.days(mcDays), hint: "Taken this month (paid)", color: 0xEC4899,
+                   balance: b?.mc.map(Self.days), working: b?.mc == nil ? nil : "Prorated by months served")
+            : Tile(label: mcLabel, value: Self.days(mcDays), hint: "Taken this month (deducted)", color: 0xEC4899,
+                   balance: b?.noPayLeave.map(Self.days),
+                   working: b?.noPayLeave == nil ? nil : "Interns have no paid MC: it comes out of No Pay Leave")
         var t: [Tile] = [
-            .init(label: "Annual Leave", value: Self.days(annualLeaveDays), hint: "Paid", color: 0xF59E0B),
-            .init(label: "No Pay Leave", value: Self.days(noPayLeaveDays), hint: "Deducted", color: 0x64748B),
-            .init(label: mcLabel, value: Self.days(mcDays), hint: mcPaid ? "Paid" : "Deducted", color: 0xEC4899),
-            .init(label: "Payback", value: Self.days(paybackDays), hint: "Off days worked, added back", color: 0x10B981),
+            al, npl, mc,
+            .init(label: "Payback", value: Self.days(paybackDays), hint: "Off days worked this month, added back", color: 0x10B981),
         ]
         if let timeOffDays {
             let clock = clockDays ?? 0

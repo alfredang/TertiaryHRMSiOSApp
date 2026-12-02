@@ -312,12 +312,31 @@ final class ParityBuild34Tests: XCTestCase {
     func testPayMonthDecodesAndLabelsTheMcCard() throws {
         let intern = try JSONDecoder().decode(PayMonthSummary.self, from: data(#"{"month":"2026-09","intern":true,"annualLeaveDays":1,"noPayLeaveDays":2.5,"mcDays":2,"mcPaid":false,"mcLabel":"No Pay MC","paybackDays":0.5}"#))
         XCTAssertEqual(intern.tiles.map { "\($0.label): \($0.value) (\($0.hint))" },
-                       ["Annual Leave: 1 day (Paid)", "No Pay Leave: 2.5 days (Deducted)", "No Pay MC: 2 days (Deducted)",
-                        "Payback: 0.5 days (Off days worked, added back)"])
+                       ["Annual Leave: 1 day (Taken this month (paid))", "No Pay Leave: 2.5 days (Taken this month (deducted))",
+                        "No Pay MC: 2 days (Taken this month (deducted))", "Payback: 0.5 days (Off days worked this month, added back)"])
+        XCTAssertNil(intern.tiles[0].balance, "no balances from an older server")
         let staff = try JSONDecoder().decode(PayMonthSummary.self, from: data(#"{"month":"2026-09","intern":false,"annualLeaveDays":0,"noPayLeaveDays":0,"mcDays":1,"mcPaid":true,"mcLabel":"Paid MC","paybackDays":0}"#))
         XCTAssertEqual(staff.tiles[2].label, "Paid MC")
-        XCTAssertEqual(staff.tiles[2].hint, "Paid")
+        XCTAssertEqual(staff.tiles[2].hint, "Taken this month (paid)")
         XCTAssertEqual(staff.tiles.count, 4, "an older server without Time Off / Clock In/Out shows four cards")
+    }
+
+    /// Balance today under each leave card, and how it is worked out (web 5d96bbc, same text as the web card).
+    func testPayMonthShowsBalancesAndHowTheyAreWorkedOut() throws {
+        let intern = try JSONDecoder().decode(PayMonthSummary.self, from: data(#"{"month":"2026-11","intern":true,"annualLeaveDays":1,"noPayLeaveDays":0,"mcDays":0,"mcPaid":false,"mcLabel":"No Pay MC","paybackDays":0,"balances":{"annualLeave":2,"annualLeaveWorking":{"yearly":7,"months":8,"internship":true,"earned":4,"carriedOver":0,"used":2},"noPayLeave":11,"noPayLeaveCap":14,"mc":null,"offInLieu":null}}"#))
+        XCTAssertEqual(intern.tiles[0].balance, "2 days")
+        XCTAssertEqual(intern.tiles[0].working, "7 × 8 mo of internship ÷ 12 = 4 days earned − 2 days used")
+        XCTAssertEqual(intern.tiles[1].balance, "11 days")
+        XCTAssertEqual(intern.tiles[1].working, "14 a year, not prorated")
+        XCTAssertEqual(intern.tiles[2].balance, "11 days", "an intern's MC comes out of No Pay Leave")
+        XCTAssertEqual(intern.tiles[2].working, "Interns have no paid MC: it comes out of No Pay Leave")
+        XCTAssertNil(intern.tiles[3].balance, "Payback has no balance")
+        let staff = try JSONDecoder().decode(PayMonthSummary.self, from: data(#"{"month":"2026-11","intern":false,"annualLeaveDays":0,"noPayLeaveDays":0,"mcDays":0,"mcPaid":true,"mcLabel":"Paid MC","paybackDays":0,"balances":{"annualLeave":5.5,"annualLeaveWorking":{"yearly":12,"months":10,"internship":false,"earned":10,"carriedOver":2,"used":6.5},"noPayLeave":14,"noPayLeaveCap":14,"mc":9,"offInLieu":1}}"#))
+        XCTAssertEqual(staff.tiles[0].working, "12 × 10 mo ÷ 12 = 10 days earned + 2 days carried − 6.5 days used · plus 1 day Off In Lieu")
+        XCTAssertEqual(staff.tiles[2].balance, "9 days")
+        XCTAssertEqual(staff.tiles[2].working, "Prorated by months served")
+        let broken = try JSONDecoder().decode(PayMonthSummary.self, from: data(#"{"month":"2026-11","intern":false,"annualLeaveDays":0,"noPayLeaveDays":0,"mcDays":0,"mcPaid":true,"mcLabel":"Paid MC","paybackDays":0,"balances":{"annualLeave":"x","annualLeaveWorking":{"yearly":"?"}}}"#))
+        XCTAssertNil(broken.tiles[0].balance, "a malformed balance is left out, the month still shows")
     }
 
     /// Time Off and Clock In/Out cards (Alfred, 2 Dec 2026; web b1b4225).

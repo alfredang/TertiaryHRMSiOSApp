@@ -455,6 +455,8 @@ final class NeatUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Time Off"].exists)
         XCTAssertTrue(app.staticTexts["Clock In/Out"].exists)
         XCTAssertTrue(app.staticTexts["20 days"].exists)
+        XCTAssertTrue(app.staticTexts["7 × 8 mo of internship ÷ 12 = 4 days earned − 2 days used"].exists,
+                      "the annual leave card shows how its balance is worked out")
         snap(app, "records-pay-month")
         app.buttons["records.payMonth.previous"].tap()
         XCTAssertNotEqual(app.staticTexts["records.payMonth.month"].label, first)

@@ -1,8 +1,11 @@
 # Changelog
 
-## [1.26] — 2026-12-02 (build 59; 1.25 build 58 is live)
+## [1.26] — 2026-12-02 (build 60 replaces build 59 in App Review; 1.25 build 58 is live)
 **What's New (user-facing):**
-> Admins: the month filter on each person's page in Team now also shows that month's Time Off days and Clock In/Out days.
+> Admins: the month filter on each person's page in Team now also shows that month's Time Off days and Clock In/Out days, and under each leave card the balance left today and how it is worked out.
+
+### Build 60
+- **Balance today on Month for pay** (Alfred, 2 Dec 2026: web parity): under Annual Leave, No Pay Leave and MC, "Balance today" and how it is worked out (annual leave: yearly × months ÷ 12 = earned, + carried, − used, plus Off In Lieu; No Pay Leave: 14 a year, not prorated; MC: prorated by months served, or for interns "Interns have no paid MC: it comes out of No Pay Leave"), from `PayMonthSummary.balances` (web 5d96bbc, decoded leniently). Card hints now read "Taken this month (paid / deducted)" as on the web; cards in a row share a height. Tests `testPayMonthShowsBalancesAndHowTheyAreWorkedOut`, UI `testRecordsMonthForPay`.
 
 ### Build 59
 Status (2 Dec 2026): build 59 VALID, attached, submitted (review submission 6944a843): WAITING_FOR_REVIEW. Version 1.26 created by API (1.25 was released); What's New set. Server web b1b4225 checked live on production with the demo login first. Tests: 103 unit, 25 UI (iPhone; the app is iPhone-only). `testCalendarColoursTimeOffAndMonthTotals` updated: it still expected the Time Off total that build 58 replaced with Payback.
