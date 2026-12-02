@@ -317,6 +317,16 @@ final class ParityBuild34Tests: XCTestCase {
         let staff = try JSONDecoder().decode(PayMonthSummary.self, from: data(#"{"month":"2026-09","intern":false,"annualLeaveDays":0,"noPayLeaveDays":0,"mcDays":1,"mcPaid":true,"mcLabel":"Paid MC","paybackDays":0}"#))
         XCTAssertEqual(staff.tiles[2].label, "Paid MC")
         XCTAssertEqual(staff.tiles[2].hint, "Paid")
+        XCTAssertEqual(staff.tiles.count, 4, "an older server without Time Off / Clock In/Out shows four cards")
+    }
+
+    /// Time Off and Clock In/Out cards (Alfred, 2 Dec 2026; web b1b4225).
+    func testPayMonthShowsTimeOffAndClockDays() throws {
+        let intern = try JSONDecoder().decode(PayMonthSummary.self, from: data(#"{"month":"2026-11","intern":true,"annualLeaveDays":0,"noPayLeaveDays":0,"mcDays":0,"mcPaid":false,"mcLabel":"No Pay MC","paybackDays":0,"timeOffDays":1,"timeOffHours":2.5,"clockDays":20,"mustClockIn":true}"#))
+        XCTAssertEqual(intern.tiles.suffix(2).map { "\($0.label): \($0.value) (\($0.hint))" },
+                       ["Time Off: 1 day (2.5 h approved)", "Clock In/Out: 20 days (Days clocked in)"])
+        let staff = try JSONDecoder().decode(PayMonthSummary.self, from: data(#"{"month":"2026-11","intern":false,"annualLeaveDays":0,"noPayLeaveDays":0,"mcDays":0,"mcPaid":true,"mcLabel":"Paid MC","paybackDays":0,"timeOffDays":0,"timeOffHours":0,"clockDays":0,"mustClockIn":false}"#))
+        XCTAssertEqual(staff.tiles.last?.hint, "Not required to clock in")
     }
 
     // MARK: - Profile: Work Schedule

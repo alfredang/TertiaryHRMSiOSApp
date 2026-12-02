@@ -853,6 +853,8 @@ struct RecordsBalance: Codable, Identifiable, Equatable {
 /// `GET /api/mobile/employees/{id}/pay-month?month=YYYY-MM` (web 26 Nov 2026): the four figures for
 /// working out one person's pay that month — Annual Leave, No Pay Leave, MC ("No Pay MC" for interns,
 /// "Paid MC" for staff) and Payback (off days worked). Counted the way the payslip counts them.
+/// Then Time Off (dates with approved time off, and their hours) and Clock In/Out (dates clocked in)
+/// (Alfred, 2 Dec 2026; web b1b4225). Those are optional: an older server shows the four cards.
 struct PayMonthSummary: Codable, Equatable {
     /// "YYYY-MM"
     let month: String
@@ -863,6 +865,10 @@ struct PayMonthSummary: Codable, Equatable {
     let mcPaid: Bool
     let mcLabel: String
     let paybackDays: Double
+    var timeOffDays: Double? = nil
+    var timeOffHours: Double? = nil
+    var clockDays: Double? = nil
+    var mustClockIn: Bool? = nil
 
     struct Tile: Identifiable, Equatable {
         let label: String
@@ -873,12 +879,21 @@ struct PayMonthSummary: Codable, Equatable {
     }
 
     var tiles: [Tile] {
-        [
+        var t: [Tile] = [
             .init(label: "Annual Leave", value: Self.days(annualLeaveDays), hint: "Paid", color: 0xF59E0B),
             .init(label: "No Pay Leave", value: Self.days(noPayLeaveDays), hint: "Deducted", color: 0x64748B),
             .init(label: mcLabel, value: Self.days(mcDays), hint: mcPaid ? "Paid" : "Deducted", color: 0xEC4899),
             .init(label: "Payback", value: Self.days(paybackDays), hint: "Off days worked, added back", color: 0x10B981),
         ]
+        if let timeOffDays {
+            let clock = clockDays ?? 0
+            t.append(.init(label: "Time Off", value: Self.days(timeOffDays),
+                           hint: "\(CalendarMonthSummary.number(timeOffHours ?? 0)) h approved", color: 0x8B5CF6))
+            t.append(.init(label: "Clock In/Out", value: Self.days(clock),
+                           hint: mustClockIn == true || clock > 0 ? "Days clocked in" : "Not required to clock in",
+                           color: 0x0EA5E9))
+        }
+        return t
     }
 
     /// "1 day", "2.5 days", "0 days".

@@ -396,7 +396,8 @@ enum PreviewData {
     // MARK: Attendance history + admin summary
     static func payMonth(month: String) -> PayMonthSummary {
         PayMonthSummary(month: month, intern: true, annualLeaveDays: 1, noPayLeaveDays: 2, mcDays: 1.5,
-                        mcPaid: false, mcLabel: "No Pay MC", paybackDays: 1)
+                        mcPaid: false, mcLabel: "No Pay MC", paybackDays: 1,
+                        timeOffDays: 1, timeOffHours: 3, clockDays: 20, mustClockIn: true)
     }
 
     static func employeeRecords(id: String) -> EmployeeRecords {

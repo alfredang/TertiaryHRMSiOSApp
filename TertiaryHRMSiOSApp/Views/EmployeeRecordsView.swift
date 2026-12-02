@@ -215,9 +215,10 @@ struct EmployeeRecordsView: View {
     }
 }
 
-/// "Month for pay": a month filter and four cards for that month — Annual Leave, No Pay Leave,
+/// "Month for pay": a month filter and cards for that month — Annual Leave, No Pay Leave,
 /// MC ("No Pay MC" for interns, "Paid MC" for staff) and Payback (Alfred, 26 Nov 2026: "easier for us to
-/// compute the payout"). Hidden on an older server that has no `pay-month` endpoint.
+/// compute the payout"), then Time Off and Clock In/Out days (2 Dec 2026). Hidden on an older server
+/// that has no `pay-month` endpoint.
 struct PayMonthSection: View {
     let employeeId: String
     @State private var month = AttendanceMonth.current()
@@ -272,7 +273,7 @@ struct PayMonthSection: View {
     }
 
     private var placeholders: [PayMonthSummary.Tile] {
-        ["Annual Leave", "No Pay Leave", "MC", "Payback"].map { .init(label: $0, value: "—", hint: " ", color: 0x6B7280) }
+        ["Annual Leave", "No Pay Leave", "MC", "Payback", "Time Off", "Clock In/Out"].map { .init(label: $0, value: "—", hint: " ", color: 0x6B7280) }
     }
 
     private func load() async {
